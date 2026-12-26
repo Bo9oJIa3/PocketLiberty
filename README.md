@@ -1,2 +1,3 @@
 # PocketLiberty
-GTA IV on phone 
+
+GTA IV Mobile launcher project.
