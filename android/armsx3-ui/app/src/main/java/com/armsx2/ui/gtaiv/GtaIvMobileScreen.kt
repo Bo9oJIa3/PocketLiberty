@@ -80,12 +80,12 @@ private val tuneList = listOf(
 )
 
 private fun connectedGamepads(): List<String> = runCatching {
-    InputDevice.getDeviceIds().mapNotNull { id ->
+    InputDevice.getDeviceIds().asSequence().mapNotNull { id ->
         val device = InputDevice.getDevice(id) ?: return@mapNotNull null
         val isPad = device.supportsSource(InputDevice.SOURCE_GAMEPAD) ||
             device.supportsSource(InputDevice.SOURCE_JOYSTICK)
         if (!isPad || device.isVirtual) null else "${device.name} · ${if (device.supportsSource(InputDevice.SOURCE_JOYSTICK)) "стики" else "кнопки"}"
-    }.distinct()
+    }.distinct().toList()
 }.getOrDefault(emptyList())
 
 @Composable
