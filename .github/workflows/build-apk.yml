@@ -39,7 +39,13 @@ jobs:
 
       - name: Install Android build tools
         run: |
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "cmake;3.30.5" "ndk;29.0.14206865"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "cmake;3.30.5" "ndk;29.0.14206865"
+
+      - name: Use available Android API 36 for CI build
+        working-directory: android/armsx3-ui/app
+        run: |
+          sed -i 's/compileSdk = 37/compileSdk = 36/' build.gradle.kts
+          sed -i 's/targetSdk = 37/targetSdk = 36/' build.gradle.kts
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
