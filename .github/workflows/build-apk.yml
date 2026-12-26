@@ -47,6 +47,11 @@ jobs:
           sed -i 's/compileSdk = 37/compileSdk = 36/' build.gradle.kts
           sed -i 's/targetSdk = 37/targetSdk = 36/' build.gradle.kts
 
+      - name: Fetch Adreno driver helper dependency
+        run: |
+          git clone --depth 1 https://github.com/bylaws/libadrenotools.git android/armsx3-ui/app/src/main/cpp/libadrenotools
+          git -C android/armsx3-ui/app/src/main/cpp/libadrenotools submodule update --init --depth 1
+
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
