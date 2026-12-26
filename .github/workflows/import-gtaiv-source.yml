@@ -1,0 +1,50 @@
+name: Import GTA IV Mobile source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and verify project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://github.com/Bo9oJIa3/PocketLiberty/releases/download/GTA/GTA_IV_Mobile_Project_1.1.zip'
+          curl --fail --location --retry 3 --retry-delay 2 "$URL" -o /tmp/gtaiv-project.zip
+          echo '106c5a6c844769e10d8d59a71372b318c211dede4f721895ba4d3d35c55a310f  /tmp/gtaiv-project.zip' | sha256sum --check -
+          unzip -tq /tmp/gtaiv-project.zip
+      - name: Import source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gtaiv-source
+          unzip -q /tmp/gtaiv-project.zip -d /tmp/gtaiv-source
+          test -f /tmp/gtaiv-source/android/armsx3-ui/gradlew
+          test -f /tmp/gtaiv-source/android/armsx3-ui/app/src/main/jniLibs/arm64-v8a/libarmsx3-core.so
+          rsync -a --exclude='.git/' /tmp/gtaiv-source/ ./
+          if find . -path './.git' -prune -o -type f -size +99M -print | grep -q .; then
+            echo 'A file exceeds GitHub normal Git limit (99 MiB); import stopped.'
+            exit 1
+          fi
+      - name: Commit imported project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'No source changes to import.'
+            exit 0
+          fi
+          git commit -m 'Import GTA IV Mobile Project 1.1 source'
+          git push origin HEAD:main
