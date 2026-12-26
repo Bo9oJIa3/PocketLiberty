@@ -15,8 +15,6 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # This repository uses Git's SHA-256 object format.
-    # Configure Git before actions/checkout initializes its local repository.
     env:
       GIT_CONFIG_COUNT: 1
       GIT_CONFIG_KEY_0: init.defaultObjectFormat
@@ -36,6 +34,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android build tools
         run: |
