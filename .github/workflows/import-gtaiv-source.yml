@@ -1,6 +1,10 @@
 name: Import GTA IV Mobile source
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-gtaiv-source.yml'
 permissions:
   contents: write
 jobs:
@@ -34,8 +38,6 @@ jobs:
             exit 1
           fi
       - name: Commit imported project
-        env:
-          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
